@@ -1,0 +1,107 @@
+/* ── palette: silver ink on dark paper (keep in sync with lib/engine/renderer.ts) ── */
+:root {
+  --paper: #2a282c;
+  --ink: #b8bbc3;
+  --dim: #8e9097;
+  --edge: #131215;
+  --font: 'Libre Franklin', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scrollbar-width: none; background: var(--edge); }
+html::-webkit-scrollbar { display: none; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 500 15px/1.55 var(--font);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: rgba(184, 187, 195, 0.28); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── the printed world: WebGL draws it, the DOM copy stays invisible but clickable/selectable ── */
+.sheet { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+.world { position: relative; z-index: 1; width: 100%; min-height: 100vh; color: transparent; }
+.nogl .world { color: var(--ink); }
+.nogl .sheet { display: none; }
+.world a { color: inherit; text-decoration: none; }
+
+.lbl { position: absolute; font-size: 15px; line-height: 1.1; white-space: nowrap; padding: 8px 4px; cursor: pointer; }
+.lbl.l { transform: translate(-100%, -50%); text-align: right; }
+.lbl.r { transform: translate(0, -50%); }
+.lbl span { padding-bottom: 3px; background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1.5px no-repeat; transition: background-size 0.35s ease; }
+.lbl:not(.cur):hover span, .lbl:focus-visible span { background-size: 100% 1.5px; }
+.lbl.cur { font-weight: 700; cursor: default; }
+.lbl small { display: block; font-size: 13px; margin-top: 5px; font-weight: 400; }
+.lbl:focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+.hint { position: absolute; left: 28px; bottom: 30px; font-size: 13px; }
+.ant { position: absolute; left: 0; width: 16px; height: 9px; animation: walk 46s linear infinite; }
+.ant svg { display: block; animation: bob 0.35s steps(2) infinite; }
+@keyframes walk { from { transform: translateX(-30px); } to { transform: translateX(calc(100vw + 30px)); } }
+@keyframes bob { 50% { transform: translateY(-0.6px); } }
+
+.page { position: absolute; }
+.page p { margin: 0 0 15px; }
+.page .meta { font-size: 13px; font-weight: 400; margin-bottom: 18px; }
+.page ul { list-style: none; margin: 0 0 16px; padding: 0 0 0 16px; }
+.page li { margin: 0 0 11px; }
+.page a.lk:hover { text-decoration: underline; text-decoration-color: var(--ink); text-underline-offset: 3px; }
+.page .links a { margin-right: 18px; display: inline-block; padding: 6px 0; }
+.page .hi span { cursor: help; }
+.page mark { background: none; color: inherit; }
+.page figure { margin: 44px 0 6px; }
+.page figure:first-of-type { margin-top: 70px; }
+.page figcaption { margin-top: 14px; }
+
+/* ── chrome that floats above the print ── */
+.frame {
+  position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  border: 9px solid var(--edge); border-radius: 24px;
+  box-shadow: 0 0 0 40px var(--edge), inset 0 0 0 1px rgba(255, 255, 255, 0.04), inset 0 0 90px rgba(0, 0, 0, 0.5);
+}
+.grain { position: fixed; inset: 0; pointer-events: none; z-index: 7; opacity: 0.3; mix-blend-mode: multiply; background-size: 200px; }
+.pill {
+  background: var(--ink); color: var(--paper); border: 0; border-radius: 999px; height: 38px;
+  display: flex; align-items: center; font: inherit; font-size: 14px; box-shadow: 0 0 0 3px var(--paper);
+}
+.back { position: fixed; left: 26px; bottom: 24px; z-index: 6; width: 54px; justify-content: center; cursor: pointer; }
+.back[hidden] { display: none; }
+.pill button:focus-visible, .pill a:focus-visible, .back:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px; }
+
+.dock { position: fixed; right: 26px; bottom: 24px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; max-width: calc(100vw - 112px); }
+.note { display: flex; gap: 6px; align-items: flex-start; font-size: 13.5px; line-height: 1.3; margin: 0 0 6px 10px; text-shadow: 0 0 4px var(--paper), 0 0 10px var(--paper); }
+.note svg { flex: none; margin-top: 2px; }
+.player { position: relative; padding: 0 4px; max-width: 100%; }
+.player button, .player a {
+  background: none; border: 0; color: inherit; width: 34px; height: 34px; display: grid; place-items: center;
+  cursor: pointer; border-radius: 50%; text-decoration: none; flex: none; font: inherit;
+}
+.player .tt { overflow: hidden; white-space: nowrap; max-width: 250px; padding: 0 4px; mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.player .tt span { display: inline-block; }
+.player .tt.run span { animation: marq 14s linear infinite; }
+@keyframes marq { 0%, 12% { transform: translateX(0); } 88%, 100% { transform: translateX(calc(-100% + 230px)); } }
+.player .bar { position: absolute; left: 18px; right: 18px; bottom: 5px; height: 1.5px; background: rgba(42, 40, 44, 0.2); border-radius: 2px; overflow: hidden; }
+.player .bar i { display: block; height: 100%; width: 0; background: var(--paper); }
+.tracks { position: absolute; bottom: 48px; right: 0; min-width: 250px; background: var(--ink); color: var(--paper); border-radius: 16px; padding: 6px; box-shadow: 0 0 0 3px var(--paper); }
+.tracks button {
+  display: flex; width: 100%; height: auto; gap: 8px; align-items: baseline; text-align: left; border-radius: 10px;
+  font-size: 14px; padding: 10px 12px; place-items: initial;
+}
+.tracks button:hover, .tracks button.on { background: rgba(42, 40, 44, 0.12); }
+.tracks small { opacity: 0.65; font-size: 12.5px; }
+
+.lost { position: fixed; inset: 0; z-index: 4; display: grid; place-content: center; text-align: center; gap: 8px; background: var(--paper); }
+.lost a { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .frame { border-width: 6px; border-radius: 18px; }
+  .back { left: 16px; bottom: 16px; }
+  .dock { right: 16px; bottom: 16px; max-width: calc(100vw - 92px); }
+  .player .tt { max-width: 150px; }
+  .hint { display: none; }
+}

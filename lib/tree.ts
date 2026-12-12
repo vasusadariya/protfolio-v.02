@@ -44,7 +44,13 @@ export interface AudioTrack {
   src: string;
   link?: string;
 }
-export type Track = SynthTrack | AudioTrack;
+/** a Spotify track/album/playlist link, played through Spotify's own embed */
+export interface SpotifyTrack {
+  title: string;
+  artist: string;
+  spotify: string;
+}
+export type Track = SynthTrack | AudioTrack | SpotifyTrack;
 
 export interface Indexed {
   byPath: Map<string, SiteNode>;

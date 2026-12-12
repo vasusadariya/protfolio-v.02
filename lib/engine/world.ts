@@ -7,9 +7,9 @@
  * World units are css px of the home view (camera 0,0, zoom 1).
  */
 import type { SiteNode } from '@/lib/tree';
-import { beetle, foliage, grass, lerp, newLayer, puff, qat, qtan, roots, seg, setT, sky, soil, stroke, tree, twig, type InkLayer, type Pt } from './ink';
+import { beetle, foliage, grass, lerp, limbs, newLayer, puff, qat, qtan, roots, seg, setT, sky, soil, stroke, tree, twig, type InkLayer, type Pt } from './ink';
 import type { Cam } from './renderer';
-import { reseed, rr, strHash } from './rng';
+import { r, reseed, rr, strHash } from './rng';
 
 export interface Anchor {
   node: SiteNode;
@@ -87,7 +87,7 @@ export function planWorld(root: SiteNode, W: number, H: number, seed: number): W
     const t = (N - 1 - i + 0.5) / N,
       y = top + (bot - top) * (0.06 + 0.86 * t) + rr(-8, 8),
       side: 1 | -1 = i % 2 ? -1 : 1;
-    let lx = tx + side * (hw * 0.95 + (mob ? 24 : 62) + rr(0, mob ? 6 : 26));
+    let lx = tx + side * (hw * 0.85 + (mob ? 22 : 46) + rr(0, mob ? 6 : 18));
     const ew = estW(node),
       ly = y + rr(-10, 6);
     lx = side < 0 ? Math.max(lx, ew + 12) : Math.min(lx, W - ew - 12);
@@ -103,7 +103,7 @@ export function drawBase(w: World, maxTex: number): InkLayer {
     x1 = 2 * W,
     y0 = -0.75 * H,
     y1 = gy + 2.1 * H;
-  const L = newLayer(x0, y0, x1 - x0, y1 - y0, maxTex, 1.25, 1.4e7);
+  const L = newLayer(x0, y0, x1 - x0, y1 - y0, maxTex, 1, 1.1e7);
   reseed(w.seed + 1);
   setT(0);
   sky(L.l, x0, x1, y0, gy);
@@ -112,7 +112,7 @@ export function drawBase(w: World, maxTex: number): InkLayer {
   setT(0);
   for (let i = 0; i < 9; i++) roots(L.a, tx + rr(-4, 4), gy + 5, Math.PI / 2 + rr(-1.2, 1.2), rr(40, 240), 2.6, 5);
   for (let i = 0; i < 6; i++) beetle(L.a, rr(x0 + W * 0.3, x1 - W * 0.3), rr(gy + 60, y1 - 60), rr(0.9, 1.2), rr(-1, 1));
-  tree(L.a, tx, w.top, w.bot, gy, w.hw, w.mob ? 6 : 8, 0.02, 0.8);
+  tree(L.a, tx, w.top, w.bot, gy, w.hw, w.mob ? 8 : 11, 0.02, 0.8);
   [...w.anchors.values()].forEach((a, i) => twig(L.a, a.start[0], a.start[1], a.end[0], a.end[1], 0.8 + i * 0.02, 0.9 + i * 0.02));
   return L;
 }
@@ -161,18 +161,19 @@ export function drawBranch(w: World, b: BranchPlan, maxTex: number): InkLayer {
     x1 = Math.max(...pts.map((p) => p[0])) + m,
     y0 = Math.min(...pts.map((p) => p[1])) - m,
     y1 = Math.max(...pts.map((p) => p[1])) + m;
-  const L = newLayer(x0, y0, x1 - x0, y1 - y0, maxTex, 2, 8e6);
+  const L = newLayer(x0, y0, x1 - x0, y1 - y0, maxTex, 1.5, 6e6);
   const c = L.a,
     { p0, p1, p2 } = b;
   reseed(w.seed + strHash(b.node.slug) + 7);
-  stroke(c, p0, p1, p2, 7, 1.4, 70, 0, 0.78);
-  for (let s = 0.06; s < 0.98; s += rr(0.05, 0.08)) {
+  stroke(c, p0, p1, p2, 12, 3, 80, 0, 0.78);
+  for (let s = 0.05; s < 0.98; s += rr(0.06, 0.09)) {
     const p = qat(p0, p1, p2, s),
       d = qtan(p0, p1, p2, s),
       a = Math.atan2(d[1], d[0]),
-      sz = rr(10, 17) * (1.15 - s * 0.5);
+      sz = rr(11, 17) * (1.2 - s * 0.5);
     setT(s * 0.78 + 0.01);
     foliage(c, p[0] + Math.sin(a) * rr(-6, 6), p[1] + rr(-5, 5), sz * 1.6, sz * 1.2, 0.05);
+    if (r() < 0.45) limbs(c, p, Math.sign(p2[0] - p0[0]) || 1, sz * 1.6, s * 0.78 + 0.03);
   }
   const dir = Math.sign(p2[0] - p0[0]) || 1;
   for (let i = 0; i < 4; i++) {
@@ -180,19 +181,19 @@ export function drawBranch(w: World, b: BranchPlan, maxTex: number): InkLayer {
       Ln = rr(10, 22),
       e: Pt = [p2[0] + Math.cos(a) * Ln * dir, p2[1] + Math.sin(a) * Ln];
     setT(0.8);
-    seg(c, p2[0], p2[1], e[0], e[1], 0.9);
+    seg(c, p2[0], p2[1], e[0], e[1], 1.4);
     puff(c, e[0], e[1], rr(4, 6), rr(3, 5), 0.8, 0.03);
   }
   for (const it of b.items) {
     const tt = it.s * 0.78;
     setT(tt + 0.02);
-    foliage(c, it.leaf[0], it.leaf[1], rr(28, 34), rr(19, 24), 0.06);
+    foliage(c, it.leaf[0], it.leaf[1], rr(32, 40), rr(22, 28), 0.06);
     const dx = it.label[0] - it.leaf[0],
       dy = it.label[1] - it.leaf[1],
       L2 = Math.hypot(dx, dy),
       ux = dx / L2,
       uy = dy / L2;
-    twig(c, it.leaf[0] + ux * 16, it.leaf[1] + uy * 16, it.label[0] - ux * 6, it.label[1] - uy * 6, tt + 0.03, tt + 0.08);
+    twig(c, it.leaf[0] + ux * 20, it.leaf[1] + uy * 20, it.label[0] - ux * 6, it.label[1] - uy * 6, tt + 0.03, tt + 0.08);
   }
   return L;
 }
@@ -268,23 +269,23 @@ export function drawSprig(w: World, from: Pt, to: Pt, seedKey: string, maxTex: n
     y0 = Math.min(from[1], to[1]) - m,
     x1 = Math.max(from[0], to[0]) + m,
     y1 = Math.max(from[1], to[1]) + m;
-  const L = newLayer(x0, y0, x1 - x0, y1 - y0, maxTex, 2, 4e6);
+  const L = newLayer(x0, y0, x1 - x0, y1 - y0, maxTex, 1.5, 3e6);
   const c = L.a;
   reseed(w.seed + strHash(seedKey));
   const dx = to[0] - from[0],
     dy = to[1] - from[1];
   const mid: Pt = [from[0] + dx * 0.5 - dy * 0.18, from[1] + dy * 0.5 + dx * 0.12];
-  stroke(c, from, mid, to, 2.6, 0.9, 30, 0, 0.85);
+  stroke(c, from, mid, to, 4.2, 1.6, 30, 0, 0.85);
   for (const k of [0.3, 0.55, 0.8]) {
     const p = qat(from, mid, to, k);
     setT(k * 0.85 + 0.02);
-    foliage(c, p[0] + rr(-4, 4), p[1] + rr(-6, 2), rr(9, 14), rr(7, 10), 0.05);
+    foliage(c, p[0] + rr(-4, 4), p[1] + rr(-6, 2), rr(12, 18), rr(9, 13), 0.05);
   }
   setT(0.9);
   const a = Math.atan2(to[1] - mid[1], to[0] - mid[0]);
   for (const s of [-1, 1]) {
     const aa = a + Math.PI + s * 0.55;
-    seg(c, to[0], to[1], to[0] + Math.cos(aa) * 7, to[1] + Math.sin(aa) * 7, 0.9);
+    seg(c, to[0], to[1], to[0] + Math.cos(aa) * 8, to[1] + Math.sin(aa) * 8, 1.3);
   }
   return L;
 }

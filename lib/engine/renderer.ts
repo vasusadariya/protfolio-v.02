@@ -31,9 +31,17 @@ export class Printer {
   private empty: WebGLTexture | null = null;
   private dpr = 1;
   private queued = false;
+  private w = 0;
+  private h = 0;
+  /** render-resolution steps; drops automatically on slow GPUs, remembered per browser */
+  static readonly QUALITY = [1, 0.8, 0.65, 0.5];
+  quality = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     this.ok = this.init();
+    try {
+      this.quality = Math.min(Printer.QUALITY.length - 1, Math.max(0, Number(localStorage.getItem('vasu-quality') ?? 0) || 0));
+    } catch {}
   }
 
   private init(): boolean {
@@ -77,7 +85,9 @@ export class Printer {
   }
 
   resize(w: number, h: number) {
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.w = w;
+    this.h = h;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2) * Printer.QUALITY[this.quality];
     this.canvas.width = Math.round(w * this.dpr);
     this.canvas.height = Math.round(h * this.dpr);
   }
@@ -94,6 +104,17 @@ export class Printer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
+  }
+
+  /** step render resolution down one notch (returns false if already at the lowest) */
+  lowerQuality() {
+    if (this.quality >= Printer.QUALITY.length - 1) return false;
+    this.quality++;
+    try {
+      localStorage.setItem('vasu-quality', String(this.quality));
+    } catch {}
+    this.resize(this.w, this.h);
+    return true;
   }
 
   /** put a layer in a slot (or clear it); the old textures are freed */

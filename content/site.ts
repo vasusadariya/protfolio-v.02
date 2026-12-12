@@ -28,37 +28,15 @@ export const PHOTOS: Photo[] = [
   { src: '', w: 16, h: 9, note: '3am. one more commit, then sleep' },
 ];
 
-/** Synth tracks are generated live in the browser. Add real ones as
- *  { title, artist, src: '/music/song.mp3', link: 'https://open.spotify.com/track/…' } */
+/** The music pill. Paste Spotify links (track, album or playlist; the "share → copy link"
+ *  URL or an embed URL both work). Visitors hear Spotify's 30s preview, or the full song
+ *  if they're logged in to Spotify in that browser. ↗ opens the song in Spotify.
+ *  Other track types also work:
+ *    { title, artist, src: '/music/song.mp3', link: 'https://…' }        your own audio file
+ *    { title, artist, synth: { beat, cut, chords } }                     generated in the browser */
 export const TRACKS: Track[] = [
-  {
-    title: 'night shift',
-    artist: 'generated live',
-    synth: {
-      beat: 0.32,
-      cut: 1900,
-      chords: [
-        [57, 60, 64, 67],
-        [53, 57, 60, 64],
-        [48, 52, 55, 59],
-        [55, 59, 62, 65],
-      ],
-    },
-  },
-  {
-    title: '3am deploy',
-    artist: 'generated live',
-    synth: {
-      beat: 0.42,
-      cut: 1300,
-      chords: [
-        [50, 53, 57, 60, 64],
-        [46, 50, 53, 57, 60],
-        [48, 52, 55, 58, 62],
-        [45, 48, 52, 55, 60],
-      ],
-    },
-  },
+  { title: 'i really do', artist: 'karan aujla', spotify: 'https://open.spotify.com/track/2Dp6icDc5dvYnWvxZOjj75' },
+  { title: 'dusty blue', artist: 'charles bradley', spotify: 'https://open.spotify.com/track/3scZqAlg5RsE67pAUgSCGx' },
 ];
 
 export const TREE: SiteNode = {

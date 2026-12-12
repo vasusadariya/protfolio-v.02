@@ -7,7 +7,7 @@ into soil, roots and taped halftone prints.
 **Stack:** Next.js 16 (App Router, TypeScript, Turbopack) · React 19 · raw WebGL 1
 (custom GLSL print shader, no 3D library) · Canvas 2D for the ink maps · Web Audio
 API for the generative player · self-hosted Libre Franklin via `@fontsource` ·
-ESLint + Prettier.
+ESLint + Prettier · Spotify iFrame API for the music pill.
 
 ## Run it
 
@@ -30,7 +30,7 @@ Everything lives in **`content/site.ts`**:
 | sections, pages, labels, links | `TREE` |
 | email / resume leaves | `SITE.email`, `SITE.resume` |
 | taped photos | `PHOTOS` + files in `public/photos/` |
-| music player | `TRACKS` + files in `public/music/` |
+| music player | `TRACKS`: Spotify links (or mp3s in `public/music/`) |
 
 Body text markup: `[[words]]` = hand-drawn underline, `{text|https://…}` =
 outbound link, `{text|/projects/jobradar}` = link to another branch.
@@ -83,6 +83,14 @@ content/site.ts ─► lib/engine/world.ts   geometry: the tree, each section's 
 - Trees are seeded per visit; double-click the sky on the home view to regrow.
 - Without WebGL the site falls back to plain readable text.
 
+## Music (Spotify)
+
+`TRACKS` in `content/site.ts` takes Spotify links (track, album or playlist; a
+share link or an embed URL both work). The pill drives Spotify's official embed,
+kept invisible, so there are no API keys and no login flow. Visitors hear the
+30-second preview, or the full song if they're logged in to Spotify in that
+browser. ↗ opens the song in Spotify, and the next track plays when one ends.
+
 ## Project layout
 
 ```
@@ -101,7 +109,8 @@ lib/
   tree.ts               types + path index
   engine/               index.ts (transitions) · world.ts · views.ts · ink.ts
                         print-dom.ts · renderer.ts · shader.ts · rng.ts
-  audio/synth.ts        generative Web Audio loop
+  audio/spotify.ts      Spotify embed controller for the pill
+  audio/synth.ts        generative Web Audio loop (optional track type)
 public/photos, public/music
 ```
 

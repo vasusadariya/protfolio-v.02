@@ -64,10 +64,11 @@ void inkLayer(sampler2D TA,sampler2D TL,vec4 box,float p,vec2 w,inout float cov,
   vec4 c0=texture2D(TA,uv);
   vec4 cn=texture2D(TA,uv+vec2(e.x,0.))+texture2D(TA,uv-vec2(e.x,0.))+texture2D(TA,uv+vec2(0.,e.y))+texture2D(TA,uv-vec2(0.,e.y));
   float c=thresh(c0.r*.5+cn.r*.125,w,11.)*reveal(c0.b,p,.025);
-  float F=min((c0.g*.6+cn.g*.1)*1.1,1.3)*reveal(c0.b,p,.07);
-  if(F>.02){
-    float v=F+(clamp(leafy(w),-.6,1.)-.45)*.58-(fbm(w*.06+23.)-.5)*.95;
-    c=max(c,smoothstep(.492,.508,v));
+  float F=min((c0.g*.6+cn.g*.1)*1.28,1.5)*reveal(c0.b,p,.07);
+  if(F>1.46)c=1.; // deep inside a canopy: solid ink, skip the leaf maths
+  else if(F>.02){
+    float v=F+(clamp(leafy(w),-.6,1.)-.45)*.58-(fbm(w*.06+23.)-.5)*.9;
+    c=max(c,smoothstep(.49,.51,v));
   }
   cov=max(cov,c);
   vec4 l0=texture2D(TL,uv);

@@ -81,17 +81,33 @@ export class Engine {
     }
     return new Promise((res) => {
       const t0 = performance.now();
+      let last = t0;
       const step = (now: number) => {
         if (tok !== this.token) return res(false);
+        this.frames.push(now - last);
+        last = now;
         const k = Math.min(1, (now - t0) / ms);
         fn(ease(k));
         this.printer.render();
         if (k < 1) requestAnimationFrame(step);
-        else res(true);
+        else {
+          this.checkSpeed();
+          res(true);
+        }
       };
       requestAnimationFrame(step);
     });
   }
+  /** if animations run below ~45fps, render at a lower resolution next time (natochi does the same) */
+  private frames: number[] = [];
+  private checkSpeed() {
+    const f = this.frames.slice(-40).filter((d) => d > 0 && d < 200);
+    this.frames = [];
+    if (f.length < 20) return;
+    const med = f.sort((a, b) => a - b)[f.length >> 1];
+    if (med > 22 && this.printer.lowerQuality()) this.printer.render();
+  }
+
   private wait(ms: number) {
     const tok = this.token;
     return new Promise<boolean>((res) => setTimeout(() => res(tok === this.token), this.reduce ? 0 : ms));
@@ -256,8 +272,15 @@ export class Engine {
     if (v.grow1) pr.setLayer(1, v.grow1());
     if (v.grow2) pr.setLayer(2, v.grow2());
     pr.render();
-    if (!(await this.anim(1700, (k) => (pr.prog[0] = k), easeOut))) return;
-    if (v.kind === 'root') return this.growIn('root', [null, null], tok);
+    if (v.kind === 'root') {
+      const typing = (async () => {
+        if (!(await this.wait(1150))) return;
+        await this.anim(900, (k) => (pr.prog[3] = k), linear);
+      })();
+      await Promise.all([this.anim(1600, (k) => (pr.prog[0] = k), easeOut), typing]);
+      return;
+    }
+    if (!(await this.anim(1600, (k) => (pr.prog[0] = k), easeOut))) return;
     const c1 = v.cam;
     const travel = this.anim(950, (k) => {
       pr.cam = { x: lerp(0, c1.x, k), y: lerp(0, c1.y, k), z: Math.exp(lerp(0, Math.log(c1.z), k)) };

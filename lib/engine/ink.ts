@@ -112,7 +112,7 @@ export function puff(c: Ctx, x: number, y: number, rx: number, ry: number, al: n
   c.scale(1, ry / rx);
   const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
   g.addColorStop(0, `rgba(0,255,${tb(T)},${al})`);
-  g.addColorStop(0.5, `rgba(0,255,${tb(T + spread * 0.6)},${al * 0.78})`);
+  g.addColorStop(0.62, `rgba(0,255,${tb(T + spread * 0.6)},${al * 0.86})`);
   g.addColorStop(1, `rgba(0,255,${tb(T + spread)},0)`);
   c.fillStyle = g;
   c.beginPath();
@@ -121,12 +121,12 @@ export function puff(c: Ctx, x: number, y: number, rx: number, ry: number, al: n
   c.restore();
 }
 export function foliage(c: Ctx, x: number, y: number, rx: number, ry: number, spread = 0.05) {
-  puff(c, x, y, rx * 0.8, ry * 0.8, 0.85, spread);
-  const n = 4 + ((r() * 4) | 0);
+  puff(c, x, y, rx * 0.8, ry * 0.8, 0.9, spread);
+  const n = 5 + ((r() * 4) | 0);
   for (let i = 0; i < n; i++) {
     const a = r() * 6.28,
       d = r() * 0.55;
-    puff(c, x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d * 0.8, rx * rr(0.5, 0.78), ry * rr(0.55, 0.85), rr(0.7, 0.95), spread);
+    puff(c, x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d * 0.8, rx * rr(0.45, 0.75), ry * rr(0.5, 0.85), rr(0.72, 0.95), spread);
   }
 }
 
@@ -159,55 +159,66 @@ export function trunk(c: Ctx, x: number, yb: number, yt: number, wb: number, wt:
 export function tree(c: Ctx, tx: number, top: number, bot: number, gy: number, hw: number, wb: number, t0: number, t1: number) {
   const yt = top + hw * 0.1;
   const tAt = (y: number) => t0 + (t1 - t0) * 0.85 * Math.min(1, Math.max(0, (gy - y) / (gy - yt)));
-  trunk(c, tx, gy + 3, yt, wb, 1.6, t0, t0 + (t1 - t0) * 0.85);
+  trunk(c, tx, gy + 3, yt, wb, Math.max(2.2, wb * 0.28), t0, t0 + (t1 - t0) * 0.85);
   let y = top + hw * 0.42,
     side = r() < 0.5 ? -1 : 1;
   while (y < bot) {
     const t = (y - top) / (bot - top),
       env = 0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, 0.18 + 0.92 * t));
-    const rx = hw * rr(0.75, 1.02) * env,
-      ry = rx * rr(0.55, 0.7),
+    const rx = hw * rr(0.7, 0.98) * env,
+      ry = rx * rr(0.5, 0.64),
       cx = tx + side * rx * rr(0.2, 0.45);
-    stroke(
-      c,
-      [tx, y + ry * 0.5],
-      [tx + side * rx * 0.25, y + ry * 0.2],
-      [cx + side * rx * 0.35, y - ry * 0.15],
-      2.4,
-      0.9,
-      10,
-      tAt(y + ry * 0.5),
-      tAt(y) + 0.03,
-    );
+    const tip: Pt = [cx + side * rx * 0.35, y - ry * 0.15];
+    stroke(c, [tx, y + ry * 0.5], [tx + side * rx * 0.25, y + ry * 0.2], tip, Math.max(3, wb * 0.45), 1.6, 12, tAt(y + ry * 0.5), tAt(y) + 0.03);
     setT(tAt(y) + 0.02);
     foliage(c, cx, y, rx, ry, 0.08);
+    limbs(c, tip, side, rx, tAt(y) + 0.05);
     if (r() < 0.5) {
       setT(tAt(y + ry * 0.4) + 0.02);
       foliage(c, tx - side * rx * rr(0.1, 0.3), y + ry * rr(0.3, 0.6), rx * 0.5, ry * 0.6, 0.06);
     }
     side = -side;
-    y += ry * rr(0.95, 1.3);
+    y += ry * rr(1.1, 1.45);
   }
   setT(tAt(top) + 0.03);
   foliage(c, tx + rr(-4, 4), top + hw * 0.12, hw * 0.42, hw * 0.36, 0.08);
 }
 
+/** small forked twigs poking out past a pad, each with a tiny leaf bunch */
+export function limbs(c: Ctx, from: Pt, side: number, rx: number, t: number) {
+  const n = 1 + ((r() * 3) | 0);
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + side * rr(0.25, 1.15),
+      L = rx * rr(0.35, 0.65),
+      e: Pt = [from[0] + Math.cos(a) * L, from[1] + Math.sin(a) * L];
+    setT(t);
+    seg(c, from[0], from[1], e[0], e[1], 1.5);
+    for (const s of [-1, 1]) {
+      const aa = a + s * rr(0.35, 0.6),
+        l2 = L * rr(0.25, 0.45);
+      seg(c, e[0], e[1], e[0] + Math.cos(aa) * l2, e[1] + Math.sin(aa) * l2, 1.1);
+    }
+    setT(t + 0.02);
+    puff(c, e[0], e[1], rr(4, 7), rr(3.5, 6), 0.9, 0.03);
+  }
+}
+
 /** twig with an arrow fork at its far end and a couple of leaves; grows from (x0,y0) */
 export function twig(c: Ctx, x0: number, y0: number, x1: number, y1: number, t0 = T, t1 = T) {
   const m: Pt = [(x0 + x1) / 2 + rr(-5, 5), (y0 + y1) / 2 + rr(-6, 6)];
-  stroke(c, [x0, y0], m, [x1, y1], 2, 0.9, 14, t0, t1);
+  stroke(c, [x0, y0], m, [x1, y1], 3, 1.3, 16, t0, t1);
   setT(t1);
   const a = Math.atan2(y1 - m[1], x1 - m[0]);
   for (const s of [-1, 1]) {
     const aa = a + Math.PI + s * rr(0.45, 0.7),
       L = rr(5, 9);
-    seg(c, x1, y1, x1 + Math.cos(aa) * L, y1 + Math.sin(aa) * L, 0.9);
+    seg(c, x1, y1, x1 + Math.cos(aa) * L, y1 + Math.sin(aa) * L, 1.2);
   }
   for (let i = 0; i < 2; i++) {
     const k = rr(0.15, 0.55),
       p = qat([x0, y0], m, [x1, y1], k);
     setT(t0 + (t1 - t0) * k);
-    puff(c, p[0] + rr(-2, 2), p[1] + rr(-4, 1), rr(4, 6), rr(3, 4), 0.7, 0.03);
+    puff(c, p[0] + rr(-2, 2), p[1] + rr(-4, 1), rr(5, 7.5), rr(3.5, 5), 0.9, 0.03);
   }
 }
 

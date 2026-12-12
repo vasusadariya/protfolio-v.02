@@ -14,7 +14,7 @@ import type { Indexed, Photo, SiteNode } from '@/lib/tree';
 import type { InkLayer } from './ink';
 import { printDom } from './print-dom';
 import { Printer, type Cam } from './renderer';
-import { branchDom, pageDom, rootDom } from './views';
+import { branchDom, hiLine, pageDom, rootDom } from './views';
 import { drawBase, drawBranch, drawSprig, planBranch, planPage, planWorld, type World } from './world';
 
 export interface EngineOptions {
@@ -48,7 +48,16 @@ export class Engine {
     if (!this.printer.ok) document.documentElement.classList.add('nogl');
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onResize);
+    o.dom.addEventListener('click', this.onTap);
   }
+
+  /** on touch screens there is no hover: tapping a print toggles its colour photo */
+  private onTap = (e: MouseEvent) => {
+    const ph = (e.target as HTMLElement).closest('.ph');
+    if (!ph) return;
+    this.o.dom.querySelectorAll('.ph.on').forEach((x) => x !== ph && x.classList.remove('on'));
+    ph.classList.toggle('on');
+  };
 
   private onScroll = () => this.printer.requestRender();
   private onResize = () => {
@@ -147,7 +156,7 @@ export class Engine {
       kind = 'page';
       const pp = planPage(w, n);
       cam = pp.cam;
-      docH = pageDom(dom, w, idx, pp, photos);
+      docH = pageDom(dom, w, idx, pp, photos, this.visits);
       grow1 = () => drawSprig(w, pp.from, pp.to, n.slug, maxTex);
     } else {
       kind = 'page';
@@ -155,7 +164,7 @@ export class Engine {
       const item = bp.items.find((i) => i.node === n)!;
       const pp = planPage(w, n, { bp, item });
       cam = pp.cam;
-      docH = pageDom(dom, w, idx, pp, photos);
+      docH = pageDom(dom, w, idx, pp, photos, this.visits);
       grow1 = () => drawBranch(w, bp, maxTex);
       grow2 = () => drawSprig(w, pp.from, pp.to, p[1].slug + '/' + n.slug, maxTex);
     }
@@ -306,6 +315,22 @@ export class Engine {
     pr.render();
   }
 
+  /** the shared visitor count arrived: reprint the "hi, visitor" line in place */
+  private visits: number | null = null;
+  setVisits(v: number | null) {
+    this.visits = v;
+    const span = this.o.dom.querySelector('.hi .tip');
+    const w = this.world;
+    if (!span || !w || v == null) return;
+    span.textContent = hiLine(v);
+    span.setAttribute('data-tip', `you're visitor number ${v.toLocaleString('en-US')} on this tree`);
+    const cam = this.printer.cam;
+    const docH = parseFloat(this.o.dom.style.height) || w.H;
+    const text = printDom(this.o.dom, cam, w.W, docH, this.printer.maxTex, this.o.photos, w.seed, (l) => this.printer.refresh(l));
+    this.printer.setLayer(3, text);
+    this.printer.render();
+  }
+
   /** a new random tree (double-click the sky on the home view) */
   regrow() {
     this.seed = (Math.random() * 1e9) | 0;
@@ -316,6 +341,7 @@ export class Engine {
     ++this.token;
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onResize);
+    this.o.dom.removeEventListener('click', this.onTap);
     clearTimeout(this.resizeTimer);
     this.printer.destroy();
   }

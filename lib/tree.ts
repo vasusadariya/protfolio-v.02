@@ -3,7 +3,23 @@
  * branch view; every node with `body` becomes a page; `href` nodes are plain
  * outbound links (used under "work with me").
  */
-export type Block = string | { ul: string[] };
+export interface Photo {
+  /** path under /public, e.g. '/photos/hackops.jpg'; '' shows a placeholder print */
+  src: string;
+  w: number;
+  h: number;
+  note: string;
+}
+
+/**
+ * A page is a list of blocks:
+ *   'text'            paragraph (markup: [[underline]], {text|url})
+ *   { loud: 'HEY' }   a loud first line, like natochi's diary posts
+ *   { ul: [...] }     · bullets
+ *   { img: Photo }    a photo between paragraphs: silver print, real colour on hover
+ *                     (skipped until it has a src)
+ */
+export type Block = string | { ul: string[] } | { loud: string } | { img: Photo };
 
 export interface SiteNode {
   /** url segment, '' for the root */
@@ -22,14 +38,6 @@ export interface SiteNode {
   kids?: SiteNode[];
   /** outbound link instead of a page */
   href?: string;
-}
-
-export interface Photo {
-  /** path under /public, e.g. '/photos/hackops.jpg'; '' shows a placeholder print */
-  src: string;
-  w: number;
-  h: number;
-  note: string;
 }
 
 export interface SynthTrack {

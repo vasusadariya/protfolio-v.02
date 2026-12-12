@@ -29,6 +29,18 @@ export default function Shell() {
   useEffect(() => {
     const e = new Engine({ canvas: canvas.current!, dom: world.current!, root: TREE, idx, photos: PHOTOS });
     engine.current = e;
+    // shared visitor count: counted once per browser session, read on later visits
+    let first = true;
+    try {
+      first = !sessionStorage.getItem('vasu-counted');
+      sessionStorage.setItem('vasu-counted', '1');
+    } catch {}
+    fetch('/api/visits', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ inc: first }) })
+      .then((r) => r.json())
+      .then((d: { count: number | null }) => {
+        if (engine.current === e && d.count) e.setVisits(d.count);
+      })
+      .catch(() => {});
     return () => {
       e.destroy();
       engine.current = null;

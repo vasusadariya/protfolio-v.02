@@ -76,10 +76,10 @@ export function planWorld(root: SiteNode, W: number, H: number, seed: number): W
   reseed(seed);
   const mob = W < 640,
     gy = H * (mob ? 0.86 : 0.92),
-    tx = mob ? W / 2 : W * 0.46,
+    tx = mob ? W / 2 : W * 0.43,
     top = H * 0.15,
     bot = gy - H * 0.24;
-  const hw = Math.max(56, Math.min(120, H * 0.145, W * 0.17));
+  const hw = Math.max(54, Math.min(108, H * 0.135, W * 0.15));
   const anchors = new Map<SiteNode, Anchor>();
   const kids = root.kids ?? [],
     N = kids.length;

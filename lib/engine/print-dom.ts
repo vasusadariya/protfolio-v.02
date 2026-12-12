@@ -59,15 +59,30 @@ export function printDom(dom: HTMLElement, cam: Cam, W: number, docH: number, ma
     while ((m = re.exec(text))) {
       rng.setStart(n, m.index);
       rng.setEnd(n, m.index + m[0].length);
-      const rc = rng.getClientRects()[0];
+      const rects = rng.getClientRects();
+      const rc = rects[0];
       if (!rc) continue;
       const mt = c.measureText(m[0]);
       const as = mt.fontBoundingBoxAscent || fs * 0.88,
         ds = mt.fontBoundingBoxDescent || fs * 0.24;
-      const base = rc.top + sy + (rc.height - as - ds) / 2 + as;
+      const baseOf = (r: DOMRect) => r.top + sy + (r.height - as - ds) / 2 + as;
+      const base = baseOf(rc);
+      // a word broken across lines (e.g. at a hyphen): place each character from its own rect
+      const split = rects.length > 1;
+      const start = m.index;
       for (let i = 0; i < m[0].length; i++) {
         const ch = m[0][i];
-        const x = rc.left + c.measureText(m[0].slice(0, i)).width;
+        let x = rc.left + c.measureText(m[0].slice(0, i)).width,
+          y = base;
+        if (split) {
+          rng.setStart(n, start + i);
+          rng.setEnd(n, start + i + 1);
+          const cr = rng.getClientRects()[0];
+          if (cr) {
+            x = cr.left;
+            y = baseOf(cr);
+          }
+        }
         if (inPage) {
           setT(pageT());
           typed++;
@@ -78,9 +93,9 @@ export function printDom(dom: HTMLElement, cam: Cam, W: number, docH: number, ma
         }
         green(L.a);
         L.a.lineWidth = 6;
-        L.a.strokeText(ch, x, base);
+        L.a.strokeText(ch, x, y);
         ink(c);
-        c.fillText(ch, x, base);
+        c.fillText(ch, x, y);
       }
       for (const sel of ['mark', 'a.lk', 'li']) {
         const e = el.closest(sel);
@@ -114,37 +129,71 @@ export function printDom(dom: HTMLElement, cam: Cam, W: number, docH: number, ma
     L.a.fill();
   });
 
-  // photos: luminance into the light map's green channel; the shader halftones it
-  dom.querySelectorAll<HTMLElement>('.ph').forEach((e) => {
-    const i = Number(e.dataset.i),
-      p = photos[i],
-      rc = e.getBoundingClientRect();
-    const x = rc.left,
-      y = rc.top + sy,
-      w = rc.width,
-      h = rc.height,
-      rp = makeRng(seed + i);
-    const cap = e.parentElement?.querySelector('figcaption');
-    const t = Math.max(0, (cap ? firstTime(cap) : 0.5) - 0.04);
-    setT(t);
-    green(L.a);
-    L.a.fillRect(x - 6, y - 6, w + 12, h + 12);
-    photo(L, placeholder(w, h, rp), x, y, w, h, t);
-    setT(t);
-    if (rp() < 0.5) tape(L.l, x + w / 2 - 37, y - 10, 74, rp() * 0.14 - 0.07);
-    else {
-      tape(L.l, x - 16, y + 6, 70, -0.62);
-      tape(L.l, x + w - 54, y - 12, 70, 0.62);
+  // photos: luminance into the light map's green channel; the shader halftones it.
+  // pile prints (.pp) carry their own position, rotation and time; others follow the text.
+  dom.querySelectorAll<HTMLElement>('.ph').forEach((e, k) => {
+    const pile = e.classList.contains('pp');
+    const i = e.dataset.i != null ? Number(e.dataset.i) : 100 + k;
+    const p = e.dataset.i != null ? photos[i] : undefined,
+      src = p?.src || e.dataset.src || '';
+    let x: number, y: number, w: number, h: number, rot: number, t: number;
+    if (pile) {
+      [x, y, w, h] = ['x', 'y', 'w', 'h'].map((q) => Number(e.dataset[q]));
+      rot = (Number(e.dataset.rot) * Math.PI) / 180;
+      t = Number(e.dataset.t);
+    } else {
+      const rc = e.getBoundingClientRect();
+      [x, y, w, h, rot] = [rc.left, rc.top + sy, rc.width, rc.height, 0];
+      const cap = e.parentElement?.querySelector('figcaption');
+      t = Math.max(0, (cap ? firstTime(cap) : pageTimeOf(e)) - 0.04);
     }
-    if (p?.src) {
+    const rp = makeRng(seed + i);
+    const ph = placeholder(w, h, rp);
+    const real = e.querySelector<HTMLImageElement>('img.real');
+    if (real && !src) real.src = ph.toDataURL('image/jpeg', 0.8);
+    const frame = (c: CanvasRenderingContext2D, fn: () => void) => {
+      c.save();
+      c.translate(x + w / 2, y + h / 2);
+      c.rotate(rot);
+      c.translate(-w / 2, -h / 2);
+      fn();
+      c.restore();
+    };
+    setT(t);
+    frame(L.a, () => {
+      green(L.a);
+      L.a.fillRect(-6, -6, w + 12, h + 12);
+    });
+    photo(L, ph, x, y, w, h, t, rot);
+    setT(t + 0.01);
+    frame(L.l, () => {
+      if (rp() < 0.5) tape(L.l, w / 2 - 37, -10, 74, rp() * 0.14 - 0.07);
+      else {
+        tape(L.l, -16, 6, 70, -0.62);
+        tape(L.l, w - 54, -12, 70, 0.62);
+      }
+    });
+    if (src) {
       const img = new Image();
       img.onload = () => {
-        if (photo(L, img, x, y, w, h, t)) onPhoto(L);
+        if (photo(L, img, x, y, w, h, t, rot)) onPhoto(L);
       };
-      img.src = p.src;
+      img.src = src;
     }
   });
   return L;
+
+  function pageTimeOf(el: Element) {
+    // time of the first character after an element (for a photo without caption)
+    let k = 0;
+    const tw2 = document.createTreeWalker(page!, NodeFilter.SHOW_TEXT);
+    let q: Node | null;
+    while ((q = tw2.nextNode())) {
+      if (el.compareDocumentPosition(q) & Node.DOCUMENT_POSITION_FOLLOWING) return 0.04 + 0.92 * (total ? k / total : 0);
+      k += (q.textContent ?? '').replace(/\s/g, '').length;
+    }
+    return 0.96;
+  }
 
   function firstTime(cap: Element) {
     // the caption's first character time: find it by re-walking cheaply
@@ -167,7 +216,7 @@ function cover(g: CanvasRenderingContext2D, img: HTMLImageElement, w: number, h:
 }
 
 /** photo luminance → green channel of the light map, stamped with time t */
-function photo(L: InkLayer, src: HTMLImageElement | HTMLCanvasElement, x: number, y: number, w: number, h: number, t: number) {
+function photo(L: InkLayer, src: HTMLImageElement | HTMLCanvasElement, x: number, y: number, w: number, h: number, t: number, rot = 0) {
   const tf = L.l.getTransform(),
     d = tf.a;
   const tc = document.createElement('canvas');
@@ -193,13 +242,13 @@ function photo(L: InkLayer, src: HTMLImageElement | HTMLCanvasElement, x: number
   }
   const l = L.l;
   l.save();
-  l.setTransform(1, 0, 0, 1, 0, 0);
-  const X = Math.round(x * d + tf.e),
-    Y = Math.round(y * d + tf.f);
+  l.translate(x + w / 2, y + h / 2);
+  l.rotate(rot);
   l.globalCompositeOperation = 'source-over';
+  l.imageSmoothingEnabled = true;
   l.fillStyle = '#000';
-  l.fillRect(X, Y, tc.width, tc.height);
-  l.drawImage(tc, X, Y);
+  l.fillRect(-w / 2, -h / 2, w, h);
+  l.drawImage(tc, -w / 2, -h / 2, w, h);
   l.restore();
   return true;
 }

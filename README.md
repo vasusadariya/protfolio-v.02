@@ -23,20 +23,48 @@ Deploy: push to GitHub and import the repo on Vercel (zero config), then point
 
 ## Edit content
 
-Everything lives in **`content/site.ts`**:
+Everything lives in **`content/site.ts`**. The tree has 4 branches, like natochi.cv:
 
-| what | where |
+```
+vasu
+├── me            one page: short lines + a pile of taped photos (PHOTOS)
+├── work          careerpassport.ai · qwykli · jobradar · flagsmith-prove-it ·
+│                 night navigator · wins · small builds
+├── log           dated entries, newest first (dec 17, dec 12, dec 8, nov 29, nov)
+└── work with me  github · linkedin · email · resume
+```
+
+Page blocks (`body: [...]`):
+
+| block | what it is |
 | --- | --- |
-| sections, pages, labels, links | `TREE` |
-| email / resume leaves | `SITE.email`, `SITE.resume` |
-| taped photos | `PHOTOS` + files in `public/photos/` |
-| music player | `TRACKS`: Spotify links (or mp3s in `public/music/`) |
+| `'text'` | a paragraph. `[[words]]` = hand-drawn underline, `{text\|https://…}` = link, `{text\|/work/jobradar}` = link to another limb |
+| `{ loud: 'WE WON.' }` | a loud first line, like natochi's diary posts |
+| `{ ul: ['…', '…'] }` | `·` bullets |
+| `{ img: { src: '/photos/x.jpg', w: 16, h: 10, note: '…' } }` | a photo between paragraphs: silver print, real colour on hover (skipped while `src` is empty) |
 
-Body text markup: `[[words]]` = hand-drawn underline, `{text|https://…}` =
-outbound link, `{text|/projects/jobradar}` = link to another branch.
+Photos: put files in `public/photos/` and point `src` at them (`'/photos/hackops.jpg'`).
+On "me" they form the pile beside the text: hover lifts one out, straightens it and shows
+it in colour with its note. On phones they stack below the text, and a tap shows the colour.
 
-Each node's `slug` becomes its URL: `/`, `/projects`, `/projects/jobradar`, …
+To-dos you can fill any time: `SITE.email`, `SITE.resume`, the qwykli lines, real photos.
+
+Each node's `slug` becomes its URL: `/`, `/work`, `/work/jobradar`, `/log/2026-11-29`, …
 Unknown paths return a real 404.
+
+## Visitor counter ("hi, visitor #n.")
+
+`app/api/visits/route.ts` counts one visit per browser session in Upstash Redis (free tier).
+Create a database at upstash.com (or Vercel → Storage → Marketplace → Upstash), then add
+to Vercel → Project → Settings → Environment Variables:
+
+```
+UPSTASH_REDIS_REST_URL=…
+UPSTASH_REDIS_REST_TOKEN=…
+```
+
+(The Vercel Marketplace integration names them `KV_REST_API_URL` / `KV_REST_API_TOKEN`;
+both work.) Redeploy. Without them the line just reads "hi, visitor."
 
 ## How the graphics and flow work
 

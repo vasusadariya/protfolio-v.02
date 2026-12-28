@@ -8,8 +8,8 @@ export const WORDS = {
   tagline: 'Agents that prove it first',
   ribbon: 'Backends • AI agents • LLM pipelines • Systems that check themselves',
   badge: 'Backend engineer • AI agents • NIT Surat',
-  /** PLACEHOLDER (scripts/check-photos.mjs): chest up, cut out on transparent */
-  portrait: '/me/portrait-wide.webp',
+  /** chest up, cut out on transparent, 1050 x 960 */
+  portrait: '/me/vasu.webp',
   work: 'Selected work',
   skills: 'Things I am good at',
   /** one headline, split either side of me */
@@ -19,9 +19,9 @@ export const WORDS = {
   dreams: 'I build backends, and AI agents that have to prove they are right before they act.',
   /** optional, 'YYYY-MM-DD': only used where a line says {age} */
   birthday: '',
-  /** PLACEHOLDER: full body, cut out on transparent, 460 x 1366 */
+  /** head to thighs, cut out on transparent, 884 x 1551 */
   photo: '/me/about.webp',
-  /** PLACEHOLDER: the same photo traced in ink, line for line, seen under the cursor; none if empty */
+  /** the same photo traced in ink, line for line, seen under the cursor; none if empty */
   ink: '/me/about-ink.webp',
   story: 'The story so far.',
   /** over the demos, a line each */

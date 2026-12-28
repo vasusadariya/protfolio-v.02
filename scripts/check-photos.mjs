@@ -1,4 +1,4 @@
-// Runs before every build. These files are pictures of Bhavya, whose design this is: fine while working
+// Runs before every build. These files are pictures of Vasu, whose design this is: fine while working
 // on the site, but it can't go online with his face next to someone else's name.
 // Replace a file with your own under the same name and it passes.
 import { createHash } from 'node:crypto';

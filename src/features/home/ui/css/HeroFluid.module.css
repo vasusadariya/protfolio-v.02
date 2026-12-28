@@ -193,8 +193,8 @@
 }
 
 /*
- * Me, cut out, standing on the bottom edge. The picture is 851x887 and my head's centre sits at
- * 53.7% of its width, so it is shifted to put my head, not the picture, in the middle.
+ * Me, cut out, standing on the bottom edge. The picture is 1050x960 and my head's centre sits at
+ * 45.7% of its width, so it is shifted to put my head, not the picture, in the middle.
  */
 .photo {
   --ph: max(72svh, 432px);
@@ -202,9 +202,9 @@
   bottom: 0;
   left: 50%;
   z-index: 1; /* in front of my name, like the posters */
-  translate: -53.7% 0;
+  translate: -45.7% 0;
   height: var(--ph);
-  aspect-ratio: 851 / 887;
+  aspect-ratio: 1050 / 960;
   /* the bust fades into the page at the bottom, like the posters, so there is no hard cut */
   mask-image: linear-gradient(to bottom, #000 72%, transparent 98%);
 }

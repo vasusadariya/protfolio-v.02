@@ -46,8 +46,10 @@
 .me {
   grid-area: me;
   position: relative;
-  align-self: center;
-  height: min(80svh, 64vw);
+  align-self: end;
+  height: min(80svh, 58vw);
+  margin-bottom: calc(-1 * clamp(72px, 10svh, 120px)); /* the photo ends at my thighs: down to the section's edge... */
+  mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); /* ...and into the page, as on the first screen */
 }
 
 .me img {
@@ -96,7 +98,8 @@
 
   .me {
     justify-self: center;
-    height: min(150vw, 74svh);
+    height: min(140vw, 70svh);
+    margin-bottom: -20px;
   }
 
   .born,

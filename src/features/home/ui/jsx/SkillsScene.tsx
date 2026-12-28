@@ -30,7 +30,7 @@ const LOGOS: Record<string, Icon> = {
 // green of its compute and storage service icons)
 const AWS_BG: Record<string, string> = { AWS: '#232f3e', EC2: '#ed7100', EKS: '#ed7100', Lambda: '#ed7100', S3: '#7aa116' };
 
-const FIGURE = '/me/me.glb?v=21'; // bump when the model changes so browsers drop the cached one
+const FIGURE = '/me/me.glb?v=22'; // built by scripts/robot.mjs; bump when the model changes so browsers drop the cached one
 
 const CARD_W = 300;
 const CARD_H = 370;
@@ -372,7 +372,7 @@ export default function SkillsScene({ group, skills, icons }: { group: string; s
     const wall = { value: 1 }; // the tube's edge as the camera sees it: sideways per unit away
     const rim = { value: new THREE.Color() };
     const calm = new THREE.Color(0xe4ecff).multiplyScalar(0.35);
-    const warm = new THREE.Color(0xff2d7a).multiplyScalar(1.6); // under the cursor, my edges light up like my shoes
+    const warm = new THREE.Color(0xd4ff3f).multiplyScalar(0.9); // under the cursor, its edges light up like its boots
     // my limbs and clothes drift on their own, each bone wobbles round its pose on a
     // few slow sine waves; the cloth bones (sleeves, hems, cuffs) swell faster and lift when scrolling
     type Float = { bone: THREE.Bone; rest: THREE.Quaternion; amp: number; speed: number; ph: number[]; cloth: boolean };
@@ -414,19 +414,14 @@ export default function SkillsScene({ group, skills, icons }: { group: string; s
           );
           s.fragmentShader = s.fragmentShader
             .replace('#include <common>', '#include <common>\nuniform vec3 rim;')
-            // the pink shoes are glossy patent
-            .replace(
-              '#include <roughnessmap_fragment>',
-              '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.2, smoothstep(0.7, 0.85, diffuseColor.r - diffuseColor.g));',
-            )
             .replace(
               '#include <emissivemap_fragment>',
               '#include <emissivemap_fragment>\ntotalEmissiveRadiance += rim * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.5);',
             );
         };
       });
-      // turned to a three-quarter view of the face, centred, one unit tall; scaled to `tall` each frame
-      g.scene.rotation.set(0, -0.81, 0, 'ZYX');
+      // turned to a three-quarter view, centred, one unit tall; scaled to `tall` each frame
+      g.scene.rotation.set(0, -0.35, 0, 'ZYX');
       g.scene.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(g.scene);
       const k = 1 / box.getSize(new THREE.Vector3()).y;

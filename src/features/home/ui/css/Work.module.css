@@ -1,0 +1,383 @@
+.work {
+  --edge: clamp(16px, 1.6vw, 28px);
+  --ink: #111;
+  --lime: #d4ff3f;
+  --ease: cubic-bezier(0.7, 0, 0.2, 1);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  scroll-margin-top: -95svh; /* links land where the ring has closed, not on the empty start */
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+/* Less than half a screen of scroll per project, and LEAD (lead.ts) more before the first; the stage sticks inside it. */
+.track {
+  height: calc(var(--n) * 36svh + 190svh);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  cursor: default; /* the words change as it scrolls: no typing cursor over them */
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y; /* swipes up and down scroll, sideways ones turn the ring */
+}
+
+/* follows the cursor over a picture, saying what a click does */
+.pill {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--ink);
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+  scale: 0;
+  transform-origin: 0 0;
+  transition: scale 0.35s var(--out);
+}
+
+.pill[data-on='1'] {
+  scale: 1;
+}
+
+.label,
+.count,
+.panels,
+.nav {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+}
+
+.label {
+  top: calc(var(--edge) + 78px); /* clear of the bar that stays on top */
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.count {
+  top: calc(var(--edge) + 78px); /* clear of the bar that stays on top */
+  right: var(--edge);
+  display: flex;
+  height: 1.2em;
+  overflow: hidden;
+  font-family: var(--font-wide), sans-serif;
+}
+
+/* the number turns over like a counter */
+.reel {
+  display: grid;
+  grid-auto-rows: 2em; /* taller than the window, so the next number never peeks in */
+  translate: 0 calc(var(--at) * -2em);
+  transition: translate 0.7s var(--out);
+}
+
+/* The project in front, under the ring: name left, the rest right, one hairline above that stays put. */
+.panels {
+  left: var(--edge);
+  right: var(--edge);
+  bottom: calc(var(--edge) + 44px);
+  display: grid;
+  align-items: end;
+  padding-top: 18px;
+}
+
+.panels::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: #1111;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 1s var(--ease);
+}
+
+.panels[data-on]::before {
+  scale: 1 1;
+}
+
+.panel {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 520px);
+  align-items: end;
+  gap: 24px 48px;
+}
+
+.panel[data-at='on'] {
+  z-index: 1;
+}
+
+/*
+ * Every line is a window (clip) with its words on a span inside. Words wait below it, roll up into
+ * it, and leave through the top: out quickly and together, in slowly and one line after another.
+ */
+.kicker,
+.name,
+.what,
+.stack,
+.links {
+  overflow: clip;
+}
+
+.panel span:where(.kicker > *, .name > *, .what > *, .stack > *, .links > *) {
+  display: inline-block;
+  visibility: hidden;
+  translate: 0 var(--off, 112%);
+  transition:
+    translate 0.32s cubic-bezier(0.6, 0, 0.9, 0.4),
+    visibility 0s 0.32s;
+}
+
+.panel[data-at='past'] {
+  --off: -112%;
+}
+
+.panel[data-at='on'] span:where(.kicker > *, .name > *, .what > *, .stack > *, .links > *) {
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    translate 0.8s var(--out) calc(0.2s + var(--wait, 0s)),
+    visibility 0s 0.2s;
+}
+
+.name > * {
+  --wait: calc(var(--i) * 16ms);
+}
+
+.what > * {
+  --wait: 0.05s;
+}
+
+.stack > * {
+  --wait: 0.1s;
+}
+
+.links > * {
+  --wait: 0.15s;
+}
+
+.track[data-still] .panel * {
+  transition: none !important; /* coming back from a project's page */
+}
+
+.kicker {
+  margin: 0 0 8px;
+  opacity: 0.5;
+}
+
+.name {
+  /* room over and under the letters so they are never clipped */
+  margin: -0.16em 0 -0.12em;
+  padding: 0.16em 0 0.12em;
+  font-family: var(--font-wide), sans-serif;
+  font-weight: 700;
+  font-size: min(6vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.body {
+  display: grid;
+  gap: 12px;
+}
+
+.what {
+  margin: 0;
+  font-size: clamp(15px, 1.2vw, 19px);
+  line-height: 1.3;
+  text-transform: none;
+  text-wrap: pretty; /* no lone word left on the last line */
+}
+
+.stack {
+  margin: 0;
+  opacity: 0.5;
+  white-space: pre-wrap;
+}
+
+.links {
+  margin: 4px 0 0;
+}
+
+.links > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* the hero's pills: ink for the code, lime for the live site; both fill from below on hover */
+.code,
+.live {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  text-transform: none;
+  transition: color 0.35s ease;
+}
+
+.code::before,
+.live::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  translate: 0 101%;
+  transition: translate 0.45s var(--ease);
+}
+
+.code {
+  background: var(--ink);
+  color: #fff;
+}
+
+.code::before {
+  background: var(--lime);
+}
+
+.code:hover,
+.code:focus-visible {
+  color: var(--ink);
+}
+
+.live {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.live::before {
+  background: var(--ink);
+}
+
+.live:hover,
+.live:focus-visible {
+  color: var(--lime);
+}
+
+.code:hover::before,
+.code:focus-visible::before,
+.live:hover::before,
+.live:focus-visible::before {
+  translate: 0 0;
+}
+
+/* every project along the bottom; the one in front is lit */
+.nav {
+  left: var(--edge);
+  right: var(--edge);
+  bottom: var(--edge);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+
+.nav button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: uppercase;
+  opacity: 0.35;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+
+.nav button span {
+  font-family: var(--font-wide), sans-serif;
+  font-size: 11px;
+}
+
+/* a line draws in under the hovered one and stays under the one in front */
+.nav button {
+  position: relative;
+}
+
+.nav button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: right;
+  transition: scale 0.45s var(--ease);
+}
+
+.nav button:hover::after,
+.nav button[aria-current]::after {
+  scale: 1 1;
+  transform-origin: left;
+}
+
+.nav button:hover,
+.nav button[aria-current] {
+  opacity: 1;
+}
+
+/* Phones: one column; the ring sits in the top half. */
+@media (max-width: 760px) {
+  .panel {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .name {
+    font-size: 10.5vw;
+  }
+
+  .nav button:not([aria-current]) {
+    font-size: 0;
+  }
+
+  .nav button span {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel,
+  .panels::before,
+  .panel span {
+    transition: none !important;
+  }
+}

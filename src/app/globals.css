@@ -1,0 +1,49 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: clip; /* hidden would make body a scroll container and break sticky */
+}
+
+body {
+  cursor: default; /* the plain arrow over words, not the typing one */
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* pictures are not for selecting or dragging off (Firefox also needs draggable={false}) */
+img,
+svg,
+canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Nav links glide to their section. */
+/* smooth scrolling is Lenis (SmoothScroll.tsx); native smooth scroll would fight it */
+
+/* A thin ink scrollbar with a lime thumb. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #111 #fff;
+}

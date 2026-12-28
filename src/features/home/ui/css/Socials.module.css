@@ -1,0 +1,114 @@
+/* one screen: the headline, the four logos taking all the room that is left */
+.socials {
+  --edge: clamp(16px, 1.6vw, 28px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: clamp(96px, 12.5svh, 130px) var(--edge) var(--edge); /* the top: clear of the bar */
+  background: #fff;
+  color: #111;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.title {
+  margin: 0;
+  padding-bottom: 0.08em; /* room under the letters */
+  font-family: var(--font-wide), sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 6.2vw, 112px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+}
+
+/* the logos are drawn here, under the links that own them */
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: clamp(24px, 5svh, 56px);
+  text-align: center;
+  touch-action: manipulation;
+  pointer-events: none; /* only the logo and the words, not the empty space around them */
+}
+
+.logo,
+.name,
+.handle {
+  pointer-events: auto;
+}
+
+/* the space a logo stands in */
+.slot {
+  flex: 1;
+  align-self: stretch;
+  min-height: 220px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* where the logo is drawn, and its size */
+.logo {
+  width: min(66cqw, 72cqh);
+  aspect-ratio: 1;
+}
+
+.name {
+  font-family: var(--font-wide), sans-serif;
+  font-weight: 700;
+  font-size: clamp(20px, 2vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.handle {
+  padding-top: 8px;
+  font-size: clamp(13px, 1.05vw, 17px);
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+
+.link:hover .handle,
+.link:focus-visible .handle {
+  opacity: 1;
+}
+
+/* on a phone: two by two */
+@media (max-width: 760px) {
+  .list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .slot {
+    min-height: 170px;
+  }
+}

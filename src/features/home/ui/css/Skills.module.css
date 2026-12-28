@@ -1,0 +1,204 @@
+/*
+ * A tall track; the stage sticks inside it while the scroll brings the skills up. It is as tall as
+ * the list is long: --n cards, each --rise below the last (7.5 is the screen's height in those
+ * units), moving a bit under twice as fast as the page. Never so short that the fall in and out is rushed.
+ */
+.skills {
+  --edge: clamp(16px, 1.6vw, 28px);
+  --rise: 1.75;
+  height: calc(100svh * (1 + max(1.3, ((var(--n) - 1) * var(--rise) - 1.9) / (7.5 * 1.9))));
+  background: #fff;
+  color: #111;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  background: #fff; /* for the title to blend with */
+}
+
+/* The canvas fills the stage; vertical swipes still scroll the page, sideways ones spin. */
+.scene {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  /* the cards dissolve into the white page at the top and bottom, so the scene has no hard edge
+     where it meets the projects above */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+.scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.title,
+.count {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  /* black on the white page, light where a dark card passes under */
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.title {
+  top: calc(var(--edge) + 78px); /* clear of the bar that stays on top */
+  left: var(--edge);
+}
+
+.count {
+  top: calc(var(--edge) + 78px); /* clear of the bar that stays on top */
+  right: var(--edge);
+  opacity: 0.55;
+}
+
+/* The group filter: a grey pill at the bottom that opens a frosted list above it. */
+.filters {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(var(--edge) - 8px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.filters button {
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px !important;
+  border-radius: 10px;
+  background: rgb(236 236 236 / 0.85) !important;
+  backdrop-filter: blur(12px);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+/* the little crosshair after the name */
+.toggle i {
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(#a6a6a6, #a6a6a6) center / 1.3px 100% no-repeat,
+    linear-gradient(#a6a6a6, #a6a6a6) center / 100% 1.3px no-repeat;
+  transition: rotate 0.3s;
+}
+
+.toggle[aria-expanded='true'] i {
+  rotate: 45deg;
+}
+
+.panel {
+  width: min(300px, 80vw);
+  padding: 22px 22px 14px;
+  border-radius: 16px;
+  background: rgb(236 236 236 / 0.78);
+  backdrop-filter: blur(18px);
+  animation: rise 0.25s ease-out;
+}
+
+.panel ul {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.panel li button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 2px 0 !important;
+  font-size: 15px;
+  text-align: left;
+  color: #a6a6a6;
+  transition: color 0.15s;
+}
+
+.panel li button:hover,
+.panel li button[aria-pressed='true'] {
+  color: #111;
+}
+
+/* the marker on the chosen group */
+.panel li button[aria-pressed='true']::after {
+  content: '';
+  margin-left: auto;
+  border-block: 4px solid transparent;
+  border-right: 6px solid #111;
+}
+
+.close {
+  display: block;
+  margin: 0 auto;
+  font-size: 10px !important;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* The black pill by the cursor that names what is under it. */
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.8;
+  transition: opacity 0.15s, scale 0.15s;
+}
+
+.tip[data-on='1'] {
+  opacity: 1;
+  scale: 1;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 699px) {
+  .skills {
+    --rise: 1.04;
+  }
+}

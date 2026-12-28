@@ -1,0 +1,27 @@
+/* toys, not text to select: the plain arrow instead of the typing cursor */
+.word {
+  position: relative; /* the letters are measured from here */
+  display: inline-block;
+  user-select: none;
+  cursor: default;
+}
+
+/* letters hang from their tops and stretch down; with data-up they stand and stretch up */
+.ch {
+  display: inline-block;
+  transform-origin: 50% 8%;
+  transform: scaleY(calc(1 + var(--at, 0) * var(--tall, 1.1))); /* --at is how far (Stretch.tsx) */
+}
+
+.word[data-up] .ch {
+  transform-origin: 50% 82%;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,93 @@
+/*
+ * How the admin's pages blend: a soft edge crosses the screen and the new page dissolves in behind it as
+ * the old one dissolves out, while headings and pictures that are on both fly across. Not a CSS module,
+ * as those may not hold ::view-transition.
+ */
+@property --admin-edge {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 140%;
+}
+
+/* right to left going on, left to right going back; 140% is past the far side, soft edge and all */
+::view-transition-old(.admin-on),
+::view-transition-new(.admin-on) {
+  --admin-way: to left;
+  --admin-drift: 48px;
+}
+::view-transition-old(.admin-back),
+::view-transition-new(.admin-back) {
+  --admin-way: to right;
+  --admin-drift: -48px;
+}
+
+::view-transition-new(.admin-on),
+::view-transition-new(.admin-back) {
+  mask-image: linear-gradient(var(--admin-way), #000 calc(var(--admin-edge) - 40%), transparent var(--admin-edge));
+  animation:
+    admin-edge 0.65s cubic-bezier(0.3, 0, 0.2, 1) both,
+    admin-in 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-old(.admin-on),
+::view-transition-old(.admin-back) {
+  mask-image: linear-gradient(var(--admin-way), transparent calc(var(--admin-edge) - 40%), #000 var(--admin-edge));
+  animation:
+    admin-edge 0.65s cubic-bezier(0.3, 0, 0.2, 1) both,
+    admin-out 0.65s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes admin-edge {
+  from {
+    --admin-edge: 0%;
+  }
+}
+@keyframes admin-in {
+  from {
+    translate: var(--admin-drift);
+  }
+}
+@keyframes admin-out {
+  to {
+    translate: calc(var(--admin-drift) * -1);
+  }
+}
+
+::view-transition-group(.admin-flies),
+::view-transition-group(admin-tab) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* a picture is cropped, not stretched, on its way between two sizes */
+::view-transition-old(.admin-flies),
+::view-transition-new(.admin-flies) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+/* the bar holds still over it all, and the lime pill slides along it */
+::view-transition-group(admin-bar) {
+  z-index: 1;
+  animation: none;
+}
+::view-transition-old(admin-bar) {
+  display: none;
+}
+::view-transition-new(admin-bar) {
+  animation: none;
+}
+::view-transition-group(admin-tab) {
+  z-index: 2;
+}
+
+::view-transition {
+  pointer-events: none; /* the page can be used while it plays */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+  }
+}

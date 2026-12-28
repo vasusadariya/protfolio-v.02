@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "films/**", // plain scripts for the film pages
   ]),
 ]);
 

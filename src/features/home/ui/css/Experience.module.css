@@ -1,0 +1,442 @@
+/* A white page with one ink line winding down it; the stops hang either side of its bends. */
+.experience {
+  --edge: clamp(16px, 1.6vw, 28px);
+  padding: clamp(96px, 12.5svh, 130px) var(--edge) clamp(72px, 12svh, 130px);
+  overflow: clip;
+  background: #fff;
+  color: #111;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.headline,
+.creator,
+.title {
+  margin: 0;
+  font-family: var(--font-wide), sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.headline {
+  font-size: clamp(40px, 6.2vw, 112px);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.road {
+  position: relative;
+  margin-top: 28px;
+}
+
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+}
+
+.line path {
+  stroke: #1111;
+  stroke-width: 2;
+}
+
+.line path + path {
+  stroke: #111;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.line circle {
+  fill: #d4ff3f;
+  stroke: #111;
+  stroke-width: 5;
+}
+
+.stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* each stop sits outside its bend: the first on the left, the next on the right, and so on */
+.stop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: max(40svh, 260px);
+  --bend: 41%;
+}
+
+.stop:nth-child(even) {
+  --bend: 59%;
+  flex-direction: row-reverse;
+}
+
+.knot {
+  position: absolute;
+  left: var(--bend);
+  top: 50%;
+}
+
+.words {
+  width: 34%;
+  opacity: 0.18;
+  transition: opacity 0.5s ease;
+}
+
+.stop[data-on] .words {
+  opacity: 1;
+}
+
+/* trails the mouse over a stop (Follow.tsx) */
+.follow {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: clamp(220px, 23vw, 380px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #111;
+  pointer-events: none;
+  scale: 0;
+  transition: scale 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.follow[data-on] {
+  scale: 1;
+}
+
+.follow > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  translate: 0 100%;
+  transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.follow > [data-on] {
+  z-index: 1; /* slides up over the last one */
+  translate: 0 0;
+}
+
+.when {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.title {
+  font-size: clamp(28px, 3.6vw, 64px);
+  text-wrap: balance;
+}
+
+.text {
+  max-width: 34ch;
+  margin: 14px 0 0;
+  font-size: clamp(15px, 1.2vw, 19px);
+  text-wrap: pretty;
+}
+
+.reels {
+  --w: min(24vw, 300px, 40svh);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 48px);
+  margin: 0;
+  padding: clamp(32px, 6svh, 64px) 0 0;
+  list-style: none;
+}
+
+/* where the line ends: over the words that open the reels */
+.end {
+  display: block;
+  width: 0;
+  height: 1px; /* or the margins either side of it fold into one */
+  margin: 18svh 0 0 50%;
+}
+
+.creator {
+  margin-top: 44px;
+  font-size: clamp(34px, 5vw, 88px);
+  text-align: center;
+}
+
+.creating {
+  margin: 18px 0 0;
+  font-size: clamp(16px, 1.4vw, 22px);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/*
+ * Instagram's player is a 54px bar, then the video letterboxed in a 4:5 frame as wide as the player,
+ * then likes and comments. Made 16/9 * 4/5 as wide as the card, the video alone fills it exactly.
+ */
+.screen {
+  flex: none;
+  width: var(--w);
+  container-type: inline-size;
+  position: relative;
+  overflow: clip; /* not hidden: that could still be scrolled, and the player would shift */
+  aspect-ratio: 9 / 16;
+  border-radius: 22px;
+  background: #111;
+}
+
+.screen iframe {
+  position: absolute;
+  top: -54px;
+  left: 50%;
+  width: calc(100% * 64 / 45);
+  height: calc(100% + 254px);
+  border: 0;
+  translate: -50% 0;
+}
+
+/* a reel of our own: all of the card plays and stops it */
+.press {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.press:focus-visible {
+  outline: 3px solid #d4ff3f;
+  outline-offset: -6px;
+}
+
+/* Over the player but out of the way of clicks: the title like a poster, and a play button. */
+.cover {
+  --back: #111;
+  --front: #fff;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8cqw 8cqw calc(12cqw + 24px + max(16px, 6.5cqw)); /* clear of the button */
+  background: var(--back);
+  color: var(--front);
+  pointer-events: none;
+  transition: translate 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.screen:nth-child(even) .cover:not([data-video]) {
+  --back: #d4ff3f;
+  --front: #111;
+}
+
+.own,
+.cover video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover video {
+  z-index: -1;
+}
+
+/* over a video the words need a shade behind them */
+.cover[data-video] {
+  isolation: isolate;
+  background: linear-gradient(#000a, #0000 35%, #0000 70%, #000a);
+}
+
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26cqw;
+  height: 26cqw;
+  border-radius: 50%;
+  background: #d4ff3f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M26 21v22l18-11z' fill='%23111'/%3E%3C/svg%3E");
+  transition: scale 0.3s ease;
+}
+
+.screen:nth-child(even) .cover:not([data-video])::after {
+  background-color: #fff;
+}
+
+.cover h4 {
+  margin: 0;
+  font-family: var(--font-wide), sans-serif;
+  font-weight: 700;
+  font-size: 12.5cqw;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.cover p {
+  margin: 0;
+  font-size: max(13px, 6.4cqw);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.cover[data-state='gone'] {
+  translate: 0 -101%;
+}
+
+/* opens the reel on Instagram; out of the way while it plays */
+.view {
+  position: absolute;
+  right: 8cqw;
+  bottom: 8cqw;
+  left: 8cqw;
+  padding: 12px 8px;
+  border-radius: 99px;
+  background: #fff;
+  color: #111;
+  font-size: max(13px, 5.4cqw);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    opacity 0.3s ease,
+    background 0.2s ease;
+}
+
+.cover[data-state='gone'] ~ .view:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .view:hover {
+    background: #d4ff3f;
+  }
+
+  .screen:hover .cover[data-state='rest']:not([data-video]) {
+    translate: 0 -101%;
+  }
+
+  .screen:hover .cover::after {
+    scale: 1.12;
+  }
+}
+
+/* a demo, wide, over the page */
+.tube {
+  width: min(92vw, 1200px, calc((92svh - 60px) * 16 / 9));
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+.tube::backdrop {
+  background: #000d;
+}
+
+.screen .tube iframe {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: #111;
+  translate: none;
+}
+
+.tube button {
+  display: block;
+  margin: 14px auto 0;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 99px;
+  background: #d4ff3f;
+  color: #111;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Phones: the line runs down the left, everything to its right; the reels swipe sideways. */
+@media (max-width: 760px) {
+  .headline {
+    text-align: left;
+  }
+
+  .stop,
+  .stop:nth-child(even) {
+    --bend: 14px;
+    flex-direction: row;
+    min-height: 240px;
+    padding-left: 60px;
+  }
+
+  .stop:nth-child(even) {
+    --bend: 30px;
+  }
+
+  .words {
+    width: 100%;
+  }
+
+  /* all three side by side while they fit */
+  .reels {
+    --w: calc((100vw - 2 * var(--edge) - 28px) / 3);
+    gap: 14px;
+  }
+
+  .end {
+    margin-top: 72px;
+  }
+
+  /* a line each, so no word is ever left alone */
+  .creator {
+    font-size: 13.5vw;
+  }
+
+  .creator span {
+    display: block;
+  }
+}
+
+/* Small phones: one reel in the middle, the next peeking in from the side. */
+@media (max-width: 560px) {
+  .reels {
+    --w: 74vw;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    margin: 0 calc(-1 * var(--edge));
+    padding: 32px calc(50vw - var(--w) / 2) 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .screen {
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words {
+    opacity: 1;
+  }
+}

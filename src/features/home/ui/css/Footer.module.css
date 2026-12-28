@@ -1,0 +1,73 @@
+/* one screen: the words and links, the crowd, the small print */
+.footer {
+  --edge: clamp(16px, 1.6vw, 28px);
+  --ink: #111;
+  --lime: #d4ff3f;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding: clamp(28px, 5svh, 56px) var(--edge) var(--edge);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.thanks {
+  white-space: pre-line;
+  font-family: var(--font-wide), sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 2.4vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px clamp(16px, 1.8vw, 30px);
+  font-size: clamp(15px, 1.15vw, 19px);
+}
+
+.up {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--lime);
+}
+
+/* edge to edge, all the height that is left; swipes still scroll the page */
+.crowd {
+  flex: 1;
+  min-height: 0;
+  width: calc(100% + var(--edge) * 2);
+  margin: 12px calc(var(--edge) * -1) 14px;
+  touch-action: pan-y;
+}
+
+.small {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .footer {
+    height: 86svh;
+  }
+
+  .top {
+    flex-direction: column;
+  }
+}

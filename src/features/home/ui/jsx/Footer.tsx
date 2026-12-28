@@ -38,8 +38,8 @@ export default function Footer({ words }: { words: Words }) {
 
       <p className={styles.small}>
         <span>© 2026 {nameOf(words)}</span>
-        <a href="https://github.com/Bhavya-Dhanwani/portfolio" target="_blank" rel="noopener noreferrer">
-          Design by Bhavya Dhanwani
+        <a href="https://github.com/vasusadariya/protfolio-v.02" target="_blank" rel="noopener noreferrer">
+          love -- Vasu Sadariya ❤︎
         </a>
       </p>
     </footer>

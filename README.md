@@ -13,19 +13,17 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Replace the placeholder pictures
+## The pictures
 
-These five still show Bhavya. Put yours in under the same names. `npm run build` refuses to run until all five are replaced, so his face can't go online under your name.
-
-| File | What goes there |
+| File | What it is |
 | --- | --- |
-| `public/me/portrait-wide.webp` | First screen: chest up, background removed, 851 x 887, head near the middle |
-| `public/me/about.webp` | About: full body, background removed, 460 x 1366 |
+| `public/me/vasu.webp` | First screen: chest up, background removed, 1050 x 960 |
+| `public/me/about.webp` | About: head to thighs, background removed, 884 x 1551 |
 | `public/me/about-ink.webp` | The same photo as a line drawing, same size |
-| `public/me/sketch.webp` | Footer: a full-body ink drawing, 518 x 1432 |
-| `public/me/me.glb` | The falling 3D figure |
+| `public/me/sketch.webp` | The footer drawing, same size |
+| `public/me/me.glb` | The falling robot, built by `node scripts/robot.mjs` |
 
-If you don't want the line drawing, set `ink: ''` in `content.ts` and delete `about-ink.webp`.
+After changing `me.glb`, raise the `?v=` number in `SkillsScene.tsx` so browsers fetch the new one.
 
 ## Change the words
 

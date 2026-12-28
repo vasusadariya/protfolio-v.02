@@ -13,7 +13,7 @@ const LINKS = [
 ];
 
 /**
- * The home hero, set like a minimal poster: me blindfolded, looking up, cut out on white; my
+ * The home hero, set like a minimal poster: me, looking off to the side, cut out on white; my
  * first and last name either side of me; the line on top; a slowly turning badge in the corner.
  * No entrance animation, and nothing follows the cursor but my name's
  * letters, which stretch towards it. On hover the links' letters roll, the badge whirls and fills, a

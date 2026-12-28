@@ -147,7 +147,8 @@ export function crowdScene(canvas: HTMLCanvasElement) {
     walk(false);
     const wide = (tall * me!.width) / me!.height;
     const breath = still ? 1 : 1 + Math.sin(performance.now() / 900) * 0.003;
-    g.drawImage(me!, w / 2 - wide / 2, floor - tall * breath, wide, tall * breath);
+    // my drawing stops at the thighs, so it goes down to the very edge, where it fades out
+    g.drawImage(me!, w / 2 - wide / 2, h - tall * breath, wide, tall * breath);
     walk(true);
   };
 
@@ -163,7 +164,7 @@ export function crowdScene(canvas: HTMLCanvasElement) {
   const on = { signal: off.signal };
   const point = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    onMe = Math.abs(e.clientX - r.left - w / 2) < tall * 0.18 && e.clientY - r.top > floor - tall;
+    onMe = Math.abs(e.clientX - r.left - w / 2) < tall * 0.25 && e.clientY - r.top > floor - tall;
   };
   const leave = () => (onMe = false);
   canvas.addEventListener('pointermove', point, on);

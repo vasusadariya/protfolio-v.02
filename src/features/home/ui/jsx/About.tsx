@@ -9,7 +9,7 @@ import styles from '../css/About.module.css';
 const noop = () => () => {};
 
 /**
- * Who I am, as one poster: me walking in down the middle, the headline split either side of me
+ * Who I am, as one poster: me rising from the bottom edge, down the middle, the headline split either side of me
  * (first half top left, second half bottom right) and a line of story in each empty corner.
  */
 export default function About({ words }: { words: Words }) {
@@ -30,10 +30,10 @@ export default function About({ words }: { words: Words }) {
       </h2>
       <div className={styles.me}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img draggable={false} src={words.photo} width={460} height={1366} alt={nameOf(words)} loading="lazy" />
+        <img draggable={false} src={words.photo} width={884} height={1551} alt={nameOf(words)} loading="lazy" />
         {/* the same picture in ink, seen only through the spotlight (AboutPlay) */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {words.ink && <img data-ink draggable={false} className={styles.ink} src={words.ink} width={460} height={1366} alt="" loading="lazy" />}
+        {words.ink && <img data-ink draggable={false} className={styles.ink} src={words.ink} width={884} height={1551} alt="" loading="lazy" />}
       </div>
       <p className={styles.born}>{born.replace('{age}', age)}</p>
       <p className={styles.dreams}>{dreams}</p>
